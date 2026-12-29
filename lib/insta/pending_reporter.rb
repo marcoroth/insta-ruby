@@ -16,7 +16,7 @@ module Insta
     def self.report_pending_files!
       snapshot_path = Insta.configuration.snapshot_path
       extension = Insta.configuration.snapshot_extension
-      pending_files = Dir.glob(File.join(snapshot_path, "**", "*#{extension}.new"))
+      pending_files = Dir.glob(File.join(snapshot_path, "**", "*#{extension}.new"), File::FNM_DOTMATCH)
 
       return unless pending_files.any?
 

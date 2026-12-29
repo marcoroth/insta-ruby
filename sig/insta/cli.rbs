@@ -135,6 +135,9 @@ module Insta
     # : () -> Array[[String, String]]
     def help_environment: () -> Array[[ String, String ]]
 
+    # : (String, *String) -> Array[String]
+    def glob_snapshot_entries: (String, *String) -> Array[String]
+
     # : () -> Array[String]
     def find_pending_files: () -> Array[String]
 
