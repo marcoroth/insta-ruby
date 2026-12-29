@@ -40,4 +40,32 @@ module Insta
   def self.reset_configuration!
     @configuration = Configuration.new
   end
+
+  #: () -> String?
+  def self.find_config_file
+    dir = Dir.pwd
+
+    loop do
+      candidate = File.join(dir, ".insta.rb")
+      return candidate if File.file?(candidate)
+
+      parent = File.dirname(dir)
+      break if parent == dir
+
+      dir = parent
+    end
+
+    nil
+  end
+
+  #: () -> void
+  def self.load_config_file!
+    return if @config_file_loaded
+
+    @config_file_loaded = true
+    path = find_config_file
+    load path if path
+  end
 end
+
+Insta.load_config_file!

@@ -9,4 +9,10 @@ module Insta
 
   # : () -> void
   def self.reset_configuration!: () -> void
+
+  # : () -> String?
+  def self.find_config_file: () -> String?
+
+  # : () -> void
+  def self.load_config_file!: () -> void
 end
