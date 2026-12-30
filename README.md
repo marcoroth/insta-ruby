@@ -123,6 +123,29 @@ assert_snapshot(
 
 Patterns are applied in order to the serialized snapshot, so they work with every serializer and can be combined with selectors. The replacement works like in `String#gsub`: a String can refer to capture groups with `\1`, and a Proc receives the matched text.
 
+### Global redactions
+
+To redact the same values in every snapshot, configure them once in your test helper or in `.insta.rb`:
+
+```ruby
+Insta.configure do |config|
+  config.redact({ ".**.created_at" => "[timestamp]" })
+end
+```
+
+Use `files:` to limit them to snapshots from matching test files. It takes a glob, or an array of globs, relative to the directory you run the tests from:
+
+```ruby
+Insta.configure do |config|
+  config.redact(
+    { /(?<=name="csrf-token" content=")[^"]*/ => "[token]" },
+    files: "test/integration/**/*_test.rb"
+  )
+end
+```
+
+If several redactions match the same value, the ones passed to the assertion win, followed by the ones with `files:`, and then the ones for every snapshot. Global selectors only apply to structured data and are ignored for other values.
+
 For timestamps, you can also freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
 
 ## Inline Snapshots

@@ -1,0 +1,23 @@
+# Generated from lib/insta/redaction/rule.rb with RBS::Inline
+
+module Insta
+  module Redaction
+    class Rule
+      attr_reader redactions: Hash[String | Regexp, untyped]
+
+      # : (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
+      def initialize: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
+
+      # : () -> bool
+      def limited?: () -> bool
+
+      # : (Array[String]) -> bool
+      def applies_to?: (Array[String]) -> bool
+
+      private
+
+      # : (String, String) -> bool
+      def match?: (String, String) -> bool
+    end
+  end
+end

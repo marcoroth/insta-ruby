@@ -79,6 +79,64 @@ class RedactionSerializerTest < Minitest::Spec
     assert_raises(ArgumentError) { serialize("text", redact: { /text/ => :sorted }) }
   end
 
+  test "applies globally configured patterns" do
+    Insta.configure { |config| config.redact(REDACT) }
+
+    assert_equal REDACTED, serialize(HTML, redact: nil)
+    assert_inline_snapshot(HTML, REDACTED)
+  end
+
+  test "applies globally configured selectors to structured data only" do
+    Insta.configure { |config| config.redact({ ".**.id" => "[id]" }) }
+
+    assert_equal({ "user" => { "id" => "[id]" } }, JSON.parse(serialize({ "user" => { "id" => 1 } }, serializer: :json, redact: nil)))
+    assert_equal "id: 1", serialize("id: 1", redact: nil)
+  end
+
+  test "combines global and local redactions" do
+    Insta.configure { |config| config.redact({ /\d+/ => "[number]" }) }
+
+    assert_equal "[name] [number]", serialize("Ada 42", redact: { /Ada/ => "[name]" })
+  end
+
+  test "local redactions take precedence over global ones" do
+    Insta.configure { |config| config.redact({ ".**.id" => "[global]", /\d+/ => "[global]" }) }
+
+    assert_equal({ "id" => "[local]" }, JSON.parse(serialize({ "id" => "a" }, serializer: :json, redact: { ".id" => "[local]" })))
+    assert_equal "[local]", serialize("42", redact: { /\d+/ => "[local]" })
+    assert_equal "[local]", serialize("42", redact: { /42/ => "[local]" })
+  end
+
+  test "limits redactions to test files matching a glob" do
+    Insta.configure do |config|
+      config.redact({ /a/ => "[a]" }, files: "test/insta/redaction/**/*_test.rb")
+      config.redact({ /b/ => "[b]" }, files: ["test/nope/**/*_test.rb", "./test/insta/{redaction,other}/*_test.rb"])
+      config.redact({ /c/ => "[c]" }, files: __FILE__.sub("serializer_test", "other_test"))
+      config.redact({ /d/ => "[d]" }, files: "test/*_test.rb")
+    end
+
+    assert_equal "[a] [b] c d", serialize("a b c d", redact: nil)
+  end
+
+  test "file redactions take precedence over ones for every file" do
+    Insta.configure do |config|
+      config.redact({ /\d+/ => "[file]" }, files: "test/insta/**/*_test.rb")
+      config.redact({ /\d+/ => "[every]" })
+    end
+
+    assert_equal "[file]", serialize("42", redact: nil)
+    assert_equal "[local]", serialize("42", redact: { /\d+/ => "[local]" })
+  end
+
+  test "later redactions take precedence over earlier ones" do
+    Insta.configure do |config|
+      config.redact({ /\d+/ => "[first]" })
+      config.redact({ /\d+/ => "[second]" })
+    end
+
+    assert_equal "[second]", serialize("42", redact: nil)
+  end
+
   test "works with assert_inline_snapshot" do
     assert_inline_snapshot(HTML, REDACTED, redact: REDACT)
   end
