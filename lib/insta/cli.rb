@@ -384,6 +384,11 @@ module Insta
     def accept_inline_entry(entry)
       file = entry[:file]
 
+      unless Inline::PendingStore.inside_project?(file)
+        print_refused_entries([entry])
+        return
+      end
+
       Inline::PendingStore.apply!([entry])
       Inline::PendingStore.remove!([entry])
 
@@ -414,14 +419,30 @@ module Insta
         return
       end
 
+      accepted_entries, refused_entries = inline_entries.partition { |entry|
+        Inline::PendingStore.inside_project?(entry[:file])
+      }
+
       pending_files.each { |file| accept_file(file) }
 
-      unless inline_entries.empty?
-        Inline::PendingStore.apply!(inline_entries)
-        Inline::PendingStore.clean!
+      unless accepted_entries.empty?
+        Inline::PendingStore.apply!(accepted_entries)
+        Inline::PendingStore.remove!(accepted_entries)
       end
 
-      puts "\n#{green("✓")} Accepted #{bold(count.to_s)} #{pluralize(count, "snapshot")}."
+      print_refused_entries(refused_entries) unless refused_entries.empty?
+
+      count -= refused_entries.length
+      puts "\n#{green("✓")} Accepted #{bold(count.to_s)} #{pluralize(count, "snapshot")}." if count.positive?
+    end
+
+    #: (Array[Inline::pending_store_entry]) -> void
+    def print_refused_entries(entries)
+      count = entries.length
+
+      puts "\n#{red("✗")} Refused #{bold(count.to_s)} inline #{pluralize(count, "snapshot")} outside of #{Dir.pwd}:\n\n"
+      entries.each { |entry| puts "  #{red("›")} #{File.expand_path(entry[:file])}:#{entry[:line]}" }
+      puts "\n  #{dim("Insta only edits files inside of the current directory.")}"
     end
 
     #: () -> void

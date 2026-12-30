@@ -55,4 +55,78 @@ class CLITest < Minitest::Spec
       assert_equal "hidden", File.read(accepted)
     end
   end
+
+  def in_project_with_inline_entry
+    Dir.mktmpdir do |dir|
+      project = File.join(dir, "project")
+      outside = File.join(dir, "project-other", "other_test.rb")
+      inside = File.join(project, "test", "some_test.rb")
+      source = "assert_inline_snapshot(value)\n"
+
+      [outside, inside].each do |file|
+        FileUtils.mkdir_p(File.dirname(file))
+        File.write(file, source)
+      end
+
+      Dir.chdir(project) { yield(inside, outside, source) }
+    end
+  end
+
+  def write_inline_manifest(*files)
+    FileUtils.mkdir_p("test/snapshots")
+    entries = files.map { |file| { file: file, line: 1, content: "changed", old_content: "", type: "insert" } }
+
+    File.write("test/snapshots/.insta-pending-inline", JSON.generate(entries))
+  end
+
+  test "accept only edits files inside of the project" do
+    in_project_with_inline_entry do |inside, outside, source|
+      write_inline_manifest(inside, outside)
+
+      output = capture_stdout { Insta::CLI.new(["accept"]).run }
+
+      assert_includes File.read(inside), "changed"
+      assert_equal source, File.read(outside)
+      assert_includes output, "Refused"
+      assert_includes output, "other_test.rb:1"
+      assert_equal([outside], Insta::Inline::PendingStore.load.map { |entry| entry[:file] })
+    end
+  end
+
+  test "accept refuses relative paths that leave the project" do
+    in_project_with_inline_entry do |_inside, outside, source|
+      write_inline_manifest("../project-other/other_test.rb")
+
+      output = capture_stdout { Insta::CLI.new(["accept"]).run }
+
+      assert_equal source, File.read(outside)
+      refute_includes output, "Accepted"
+    end
+  end
+
+  test "accept refuses symlinks that leave the project" do
+    in_project_with_inline_entry do |_inside, outside, source|
+      File.symlink(File.dirname(outside), "test/linked")
+      write_inline_manifest("test/linked/other_test.rb")
+
+      capture_stdout { Insta::CLI.new(["accept"]).run }
+
+      assert_equal source, File.read(outside)
+    end
+  end
+
+  test "review refuses to accept files outside of the project" do
+    in_project_with_inline_entry do |_inside, outside, source|
+      write_inline_manifest(outside)
+      stdin = $stdin
+      $stdin = StringIO.new("a\n")
+
+      output = capture_stdout { Insta::CLI.new(["review"]).run }
+
+      assert_equal source, File.read(outside)
+      assert_includes output, "Refused"
+    ensure
+      $stdin = stdin
+    end
+  end
 end
