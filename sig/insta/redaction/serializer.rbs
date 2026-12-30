@@ -1,0 +1,13 @@
+# Generated from lib/insta/redaction/serializer.rb with RBS::Inline
+
+module Insta
+  module Redaction
+    module Serializer
+      # : (untyped, serializer: Symbol, ?redact: Hash[String | Regexp, untyped]?) -> String
+      def self.serialize: (untyped, serializer: Symbol, ?redact: Hash[String | Regexp, untyped]?) -> String
+
+      # : (String, Regexp, untyped) -> String
+      def self.redact_pattern: (String, Regexp, untyped) -> String
+    end
+  end
+end

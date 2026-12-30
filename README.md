@@ -105,7 +105,25 @@ The snapshot stores the placeholder instead of the volatile value:
 :created_at: "[timestamp]"
 ```
 
-Supported selectors: `.key`, `["key"]`, `[index]`, `[]` (all array items), `.*` (all hash values), `.**` (deep). Redactions operate on structured data, so use `serializer: :json` or `:yaml`. For volatile values embedded in plain strings (like a timestamp interpolated into rendered output), freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
+Supported selectors: `.key`, `["key"]`, `[index]`, `[]` (all array items), `.*` (all hash values), `.**` (deep). Selectors operate on structured data, so use `serializer: :json` or `:yaml`.
+
+### Redacting text
+
+For volatile values in text, like rendered HTML, use a regular expression instead of a selector:
+
+```ruby
+assert_snapshot(
+  response.body,
+  redact: {
+    /(?<=name="csrf-token" content=")[^"]*/ => "[token]",
+    /-\h{8,64}(?=\.(?:css|js))/ => "-[digest]"
+  }
+)
+```
+
+Patterns are applied in order to the serialized snapshot, so they work with every serializer and can be combined with selectors. The replacement works like in `String#gsub`: a String can refer to capture groups with `\1`, and a Proc receives the matched text.
+
+For timestamps, you can also freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
 
 ## Inline Snapshots
 

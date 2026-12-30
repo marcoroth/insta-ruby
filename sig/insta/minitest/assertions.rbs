@@ -8,7 +8,7 @@ module Insta
       # |   untyped,
       # |   ?name: String?,
       # |   ?serializer: Symbol?,
-      # |   ?redact: Hash[String, untyped]?,
+      # |   ?redact: Hash[String | Regexp, untyped]?,
       # |   ?input: String?,
       # |   ?description: String?,
       # |   ?info: Hash[String, untyped]?,
@@ -20,7 +20,7 @@ module Insta
       # |   untyped,
       # |   ?String?,
       # |   ?serializer: Symbol?,
-      # |   ?redact: Hash[String, untyped]?
+      # |   ?redact: Hash[String | Regexp, untyped]?
       # | ) -> void
       def assert_inline_snapshot: (untyped actual, ?untyped expected, ?serializer: untyped, ?redact: untyped) -> untyped
 

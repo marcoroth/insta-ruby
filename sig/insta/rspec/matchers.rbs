@@ -8,8 +8,8 @@ module Insta
 
         attr_reader failure_message: String?
 
-        # : (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
-        def initialize: (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
+        # : (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
+        def initialize: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
 
         # : (untyped) -> bool
         def matches?: (untyped) -> bool
@@ -40,8 +40,8 @@ module Insta
 
         attr_reader failure_message: String?
 
-        # : (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
-        def initialize: (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
+        # : (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
+        def initialize: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
 
         # : (untyped) -> bool
         def matches?: (untyped) -> bool
@@ -61,11 +61,11 @@ module Insta
         def record_failure: (String) -> false
       end
 
-      # : (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchSnapshot
-      def match_snapshot: (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchSnapshot
+      # : (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchSnapshot
+      def match_snapshot: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchSnapshot
 
-      # : (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchInlineSnapshot
-      def match_inline_snapshot: (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchInlineSnapshot
+      # : (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchInlineSnapshot
+      def match_inline_snapshot: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchInlineSnapshot
     end
   end
 end

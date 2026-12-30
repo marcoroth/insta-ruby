@@ -10,7 +10,7 @@ module Insta
 
         attr_reader :failure_message #: String?
 
-        #: (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
+        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
         def initialize(name = nil, serializer: nil, redact: nil)
           @name = name
           @serializer = serializer
@@ -23,9 +23,8 @@ module Insta
           @actual = actual
           expression = actual.class.name
 
-          actual = Redaction::Applicator.apply(actual, @redact) if @redact
           serializer_name = @serializer || Insta.configuration.default_serializer
-          serialized = Serializers.serialize(serializer_name, actual)
+          serialized = Redaction::Serializer.serialize(actual, serializer: serializer_name, redact: @redact)
           content = SnapshotContent.normalize(serialized)
 
           example = ::RSpec.current_example
@@ -144,7 +143,7 @@ module Insta
 
         attr_reader :failure_message #: String?
 
-        #: (String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> void
+        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
         def initialize(expected = nil, serializer: nil, redact: nil)
           @expected = expected
           @serializer = serializer
@@ -156,9 +155,8 @@ module Insta
         def matches?(actual)
           @actual = actual
 
-          actual = Redaction::Applicator.apply(actual, @redact) if @redact
           serializer_name = @serializer || Insta.configuration.default_serializer
-          serialized = Serializers.serialize(serializer_name, actual)
+          serialized = Redaction::Serializer.serialize(actual, serializer: serializer_name, redact: @redact)
           content = SnapshotContent.normalize(serialized)
 
           location = (caller_locations || []).find { |location| location.path && !location.path.include?("lib/insta") && !location.path.include?("lib/rspec") }
@@ -234,12 +232,12 @@ module Insta
         end
       end
 
-      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchSnapshot
+      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchSnapshot
       def match_snapshot(name = nil, serializer: nil, redact: nil)
         MatchSnapshot.new(name, serializer: serializer, redact: redact)
       end
 
-      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String, untyped]?) -> MatchInlineSnapshot
+      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchInlineSnapshot
       def match_inline_snapshot(expected = nil, serializer: nil, redact: nil)
         MatchInlineSnapshot.new(expected, serializer: serializer, redact: redact)
       end
