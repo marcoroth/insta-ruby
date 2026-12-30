@@ -57,5 +57,3 @@ module Insta
     load path if path
   end
 end
-
-Insta.load_config_file!

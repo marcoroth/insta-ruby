@@ -6,6 +6,8 @@ module Insta
 
     COMMANDS: untyped
 
+    CONFIG_COMMANDS: Array[String]
+
     MIN_GAP: Integer
 
     # : (Array[String]) -> void

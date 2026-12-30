@@ -9,6 +9,7 @@ module Insta
     include ANSI
 
     COMMANDS = ["review", "accept", "reject", "pending", "status", "clean", "help"].freeze
+    CONFIG_COMMANDS = (COMMANDS - ["help"]).freeze #: Array[String]
     MIN_GAP = 8 #: Integer
 
     #: (Array[String]) -> void
@@ -19,6 +20,8 @@ module Insta
 
     #: () -> void
     def run
+      Insta.load_config_file! if CONFIG_COMMANDS.include?(@command)
+
       case @command
       when "review" then review
       when "accept" then accept

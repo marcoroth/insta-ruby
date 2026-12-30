@@ -7,6 +7,8 @@ require "insta/minitest/lifecycle"
 module Minitest
   #: (Hash[Symbol, untyped]) -> void
   def self.plugin_insta_init(_options)
+    Insta.load_config_file!
+
     Minitest::Test.include(Insta::Minitest::Assertions)
     Minitest::Test.include(Insta::Minitest::Lifecycle)
   end
