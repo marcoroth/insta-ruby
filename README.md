@@ -204,6 +204,8 @@ end
 
 Both the test integrations and `bundle exec insta` load this file automatically when run from the directory that contains it. Settings like `diff_display`, `diff_width`, and `snapshot_path` then apply everywhere, including `insta review`. Your test helper runs after `.insta.rb` and can override it for test runs only, so keep shared settings in `.insta.rb`.
 
+`.insta.rb` is executed as Ruby code, like a `Rakefile`. Don't run `insta` or the tests in a directory you don't trust.
+
 ### Custom Filename Sanitization
 
 By default, insta sanitizes snapshot filenames by replacing non-alphanumeric characters with underscores. You can provide a custom sanitizer:
