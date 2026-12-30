@@ -137,7 +137,20 @@ assert_snapshot(
 <link rel="stylesheet" href="/assets/application-[digest].css">
 ```
 
-The replacement works like in `String#gsub`: the whole match is replaced, a String can refer to capture groups with `\1`, and a Proc receives the matched text. Regular expressions are applied in order.
+The replacement works like in `String#gsub`, so the whole match is replaced. Use capture groups to keep parts of it, and refer to them with `\1` in a single-quoted string:
+
+```ruby
+assert_snapshot(
+  %(<a href="/users/42/edit">Edit</a>),
+  redact: { %r{(/users/)\d+(/edit)} => '\1[id]\2' }
+)
+```
+
+```html
+<a href="/users/[id]/edit">Edit</a>
+```
+
+The replacement can also be a Proc, which receives the matched text. Regular expressions are applied in order.
 
 They match the text as it is stored in the snapshot, so quotes in a `:json` snapshot are escaped as `\"`.
 
