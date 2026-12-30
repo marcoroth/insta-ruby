@@ -40,9 +40,9 @@ module Insta
       @new_snapshot = :review
     end
 
-    #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
-    def redact(redactions, files: nil)
-      @redactions << Redaction::Rule.new(redactions, files: files)
+    #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+    def redact(redactions, files: nil, serializer: nil)
+      @redactions << Redaction::Rule.new(redactions, files: files, serializer: serializer)
     end
 
     #: () -> Symbol

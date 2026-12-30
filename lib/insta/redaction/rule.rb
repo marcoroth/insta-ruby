@@ -7,23 +7,31 @@ module Insta
     class Rule
       attr_reader :redactions #: Hash[String | Regexp, untyped]
 
-      #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
-      def initialize(redactions, files: nil)
-        @redactions = redactions
+      #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+      def initialize(redactions, files: nil, serializer: nil)
         globs = files.is_a?(Array) ? files : [files].compact
+        serializers = serializer.is_a?(Array) ? serializer : [serializer].compact
 
+        @redactions = redactions
         @globs = globs.map { |glob| Pathname.new(glob).cleanpath.to_s } #: Array[String]
+        @serializers = serializers #: Array[Symbol]
         @root = File.join(Dir.pwd, "") #: String
       end
 
       #: () -> bool
       def limited?
+        limited_to_files? || @serializers.any?
+      end
+
+      #: () -> bool
+      def limited_to_files?
         @globs.any?
       end
 
-      #: (Array[String]) -> bool
-      def applies_to?(paths)
-        return true unless limited?
+      #: (serializer: Symbol, paths: Array[String]) -> bool
+      def applies_to?(serializer:, paths:)
+        return false if @serializers.any? && !@serializers.include?(serializer)
+        return true unless limited_to_files?
 
         paths.any? { |path| @globs.any? { |glob| match?(glob, path) } }
       end

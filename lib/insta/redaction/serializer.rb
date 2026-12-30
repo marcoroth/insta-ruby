@@ -6,7 +6,7 @@ module Insta
       #: (untyped, serializer: Symbol, ?redact: Hash[String | Regexp, untyped]?) -> String
       def self.serialize(value, serializer:, redact: nil)
         selectors, patterns = split(redact || {})
-        global_selectors, global_patterns = split(configured_redactions)
+        global_selectors, global_patterns = split(configured_redactions(serializer))
 
         structured = value.is_a?(Hash) || value.is_a?(Array)
         selectors = merge(selectors, global_selectors) if structured
@@ -20,11 +20,12 @@ module Insta
         text
       end
 
-      #: () -> Hash[String | Regexp, untyped]
-      def self.configured_redactions
+      #: (Symbol) -> Hash[String | Regexp, untyped]
+      def self.configured_redactions(serializer)
         rules = Insta.configuration.redactions
-        paths = rules.any?(&:limited?) ? caller_paths : [] #: Array[String]
-        limited, general = rules.select { |rule| rule.applies_to?(paths) }.partition(&:limited?)
+        paths = rules.any?(&:limited_to_files?) ? caller_paths : [] #: Array[String]
+        matching = rules.select { |rule| rule.applies_to?(serializer: serializer, paths: paths) }
+        limited, general = matching.partition(&:limited?)
 
         result = {} #: Hash[String | Regexp, untyped]
         [*limited.reverse, *general.reverse].each { |rule| result = merge(result, rule.redactions) }

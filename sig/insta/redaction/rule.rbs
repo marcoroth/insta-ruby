@@ -5,14 +5,17 @@ module Insta
     class Rule
       attr_reader redactions: Hash[String | Regexp, untyped]
 
-      # : (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
-      def initialize: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?) -> void
+      # : (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+      def initialize: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
 
       # : () -> bool
       def limited?: () -> bool
 
-      # : (Array[String]) -> bool
-      def applies_to?: (Array[String]) -> bool
+      # : () -> bool
+      def limited_to_files?: () -> bool
+
+      # : (serializer: Symbol, paths: Array[String]) -> bool
+      def applies_to?: (serializer: Symbol, paths: Array[String]) -> bool
 
       private
 

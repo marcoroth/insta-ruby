@@ -144,7 +144,17 @@ Insta.configure do |config|
 end
 ```
 
-If several redactions match the same value, the ones passed to the assertion win, followed by the ones with `files:`, and then the ones for every snapshot. Global selectors only apply to structured data and are ignored for other values.
+Use `serializer:` to limit them to one or more serializers. This is useful for patterns, since they match the serialized text and are usually written for one format:
+
+```ruby
+Insta.configure do |config|
+  config.redact({ /"token": "[^"]*"/ => '"token": "[token]"' }, serializer: :json)
+end
+```
+
+With both `files:` and `serializer:`, both have to match.
+
+If several redactions match the same value, the ones passed to the assertion win, followed by the ones with `files:` or `serializer:`, and then the ones for every snapshot. Global selectors only apply to structured data and are ignored for other values.
 
 For timestamps, you can also freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
 

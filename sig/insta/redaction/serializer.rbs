@@ -6,8 +6,8 @@ module Insta
       # : (untyped, serializer: Symbol, ?redact: Hash[String | Regexp, untyped]?) -> String
       def self.serialize: (untyped, serializer: Symbol, ?redact: Hash[String | Regexp, untyped]?) -> String
 
-      # : () -> Hash[String | Regexp, untyped]
-      def self.configured_redactions: () -> Hash[String | Regexp, untyped]
+      # : (Symbol) -> Hash[String | Regexp, untyped]
+      def self.configured_redactions: (Symbol) -> Hash[String | Regexp, untyped]
 
       # : () -> Array[String]
       def self.caller_paths: () -> Array[String]

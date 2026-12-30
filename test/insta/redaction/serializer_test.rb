@@ -118,6 +118,45 @@ class RedactionSerializerTest < Minitest::Spec
     assert_equal "[a] [b] c d", serialize("a b c d", redact: nil)
   end
 
+  test "limits redactions to serializers" do
+    Insta.configure do |config|
+      config.redact({ /a/ => "[a]" }, serializer: :to_s)
+      config.redact({ /b/ => "[b]" }, serializer: [:inspect, :json])
+    end
+
+    assert_equal "[a] b", serialize("a b", redact: nil)
+    assert_equal '"a [b]"', serialize("a b", serializer: :inspect, redact: nil)
+  end
+
+  test "requires both the files and the serializer to match" do
+    Insta.configure do |config|
+      config.redact({ /a/ => "[a]" }, files: "test/insta/**/*_test.rb", serializer: :to_s)
+      config.redact({ /b/ => "[b]" }, files: "test/insta/**/*_test.rb", serializer: :json)
+      config.redact({ /c/ => "[c]" }, files: "test/nope/**/*_test.rb", serializer: :to_s)
+    end
+
+    assert_equal "[a] b c", serialize("a b c", redact: nil)
+  end
+
+  test "limits redactions to the default serializer of assertions" do
+    Insta.configure do |config|
+      config.default_serializer = :inspect
+      config.redact({ /\d+/ => "[id]" }, serializer: :inspect)
+    end
+
+    assert_inline_snapshot("id: 1", '"id: [id]"')
+    assert_inline_snapshot("id: 1", "id: 1", serializer: :to_s)
+  end
+
+  test "serializer redactions take precedence over ones for every serializer" do
+    Insta.configure do |config|
+      config.redact({ /\d+/ => "[limited]" }, serializer: :to_s)
+      config.redact({ /\d+/ => "[every]" })
+    end
+
+    assert_equal "[limited]", serialize("42", redact: nil)
+  end
+
   test "file redactions take precedence over ones for every file" do
     Insta.configure do |config|
       config.redact({ /\d+/ => "[file]" }, files: "test/insta/**/*_test.rb")
