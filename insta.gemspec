@@ -21,9 +21,14 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "https://github.com/marcoroth/insta-ruby/releases"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files = Dir.chdir(__dir__) do
-    Dir["{lib,sig,exe}/**/*", "LICENSE.txt", "Rakefile"]
-  end
+  spec.files = Dir[
+    "insta.gemspec",
+    "LICENSE.txt",
+    "README.md",
+    "lib/**/*.rb",
+    "sig/**/*.rbs",
+    "exe/*"
+  ]
 
   spec.bindir = "exe"
   spec.executables = ["insta"]
