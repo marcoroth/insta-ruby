@@ -43,19 +43,9 @@ module Insta
 
   #: () -> String?
   def self.find_config_file
-    dir = Dir.pwd
+    path = File.join(Dir.pwd, ".insta.rb")
 
-    loop do
-      candidate = File.join(dir, ".insta.rb")
-      return candidate if File.file?(candidate)
-
-      parent = File.dirname(dir)
-      break if parent == dir
-
-      dir = parent
-    end
-
-    nil
+    path if File.file?(path)
   end
 
   #: () -> void

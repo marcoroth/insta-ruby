@@ -36,7 +36,7 @@ class ConfigFileTest < Minitest::Spec
     end
   end
 
-  test "requiring insta loads .insta.rb from a parent directory" do
+  test "requiring insta ignores .insta.rb in a parent directory" do
     Dir.mktmpdir do |dir|
       write_config(dir, "spec/snapshots")
       nested = File.join(dir, "spec", "models")
@@ -45,7 +45,7 @@ class ConfigFileTest < Minitest::Spec
       stdout, stderr, status = ruby_eval(nested, 'require "insta"; puts Insta.configuration.snapshot_path')
 
       assert status.success?, stderr
-      assert_equal "spec/snapshots", stdout.strip
+      assert_equal "test/snapshots", stdout.strip
     end
   end
 

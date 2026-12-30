@@ -202,7 +202,7 @@ Insta.configure do |config|
 end
 ```
 
-Both the test integrations and `bundle exec insta` load this file automatically. Settings like `diff_display`, `diff_width`, and `snapshot_path` then apply everywhere, including `insta review`.
+Both the test integrations and `bundle exec insta` load this file automatically when run from the directory that contains it. Settings like `diff_display`, `diff_width`, and `snapshot_path` then apply everywhere, including `insta review`. Your test helper runs after `.insta.rb` and can override it for test runs only, so keep shared settings in `.insta.rb`.
 
 ### Custom Filename Sanitization
 
