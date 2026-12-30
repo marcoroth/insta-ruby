@@ -40,4 +40,22 @@ module Insta
   def self.reset_configuration!
     @configuration = Configuration.new
   end
+
+  #: () -> String?
+  def self.find_config_file
+    path = File.join(Dir.pwd, ".insta.rb")
+
+    path if File.file?(path)
+  end
+
+  #: () -> void
+  def self.load_config_file!
+    return if @config_file_loaded
+
+    @config_file_loaded = true
+    path = find_config_file
+    load path if path
+  end
 end
+
+Insta.load_config_file!
