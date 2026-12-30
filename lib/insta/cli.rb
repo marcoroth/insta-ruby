@@ -499,7 +499,7 @@ module Insta
       puts header
       puts
 
-      all_entries = Dir.exist?(snapshot_path) ? Dir.glob(File.join(snapshot_path, "**", "*")) : [] #: Array[String]
+      all_entries = Dir.exist?(snapshot_path) ? glob_snapshot_entries(snapshot_path, "**", "*") : [] #: Array[String]
       pending_extension = "#{extension}.new"
       snap_files = all_entries.select { |file|
         File.file?(file) && file.end_with?(extension) && !file.end_with?(pending_extension)
@@ -575,7 +575,7 @@ module Insta
         return
       end
 
-      all_files = Dir.glob(File.join(snapshot_path, "**", "*"))
+      all_files = glob_snapshot_entries(snapshot_path, "**", "*")
       pending_files = all_files.select { |file| file.end_with?(".new") }
       snap_files = all_files - pending_files
       removed = 0
@@ -673,11 +673,18 @@ module Insta
       ]
     end
 
+    #: (String, *String) -> Array[String]
+    def glob_snapshot_entries(snapshot_path, *parts)
+      Dir.glob(File.join(snapshot_path, *parts), File::FNM_DOTMATCH).reject do |path|
+        [".", ".."].include?(File.basename(path))
+      end
+    end
+
     #: () -> Array[String]
     def find_pending_files
       snapshot_path = Insta.configuration.snapshot_path
 
-      Dir.glob(File.join(snapshot_path, "**", "*.new"))
+      glob_snapshot_entries(snapshot_path, "**", "*.new")
     end
 
     #: (String) -> void
