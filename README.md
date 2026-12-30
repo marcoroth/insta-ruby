@@ -84,7 +84,18 @@ Available serializers: `:to_s` (default), `:inspect`, `:json`, `:yaml`. Use `nam
 
 ## Redactions
 
-Volatile values like IDs and timestamps would make snapshots fail on every run. Redact them with jq-like selectors:
+Volatile values like IDs, timestamps, or tokens would make snapshots fail on every run. Use `redact:` to replace them with a placeholder. The keys say what to redact:
+
+| Key | Redacts | Use it for |
+|---|---|---|
+| Selector, like `".id"` | Hashes and arrays, before they are serialized | `:json` and `:yaml` snapshots |
+| Regular expression, like `/id=\d+/` | The serialized text, with every serializer | Rendered HTML, logs, and other text |
+
+Both can be combined in the same `redact:`, and work the same way with `assert_snapshot`, `assert_inline_snapshot`, `match_snapshot`, and `match_inline_snapshot`.
+
+### Redacting structured data
+
+Use jq-like selectors to redact values in hashes and arrays:
 
 ```ruby
 assert_snapshot(
@@ -105,7 +116,77 @@ The snapshot stores the placeholder instead of the volatile value:
 :created_at: "[timestamp]"
 ```
 
-Supported selectors: `.key`, `["key"]`, `[index]`, `[]` (all array items), `.*` (all hash values), `.**` (deep). Redactions operate on structured data, so use `serializer: :json` or `:yaml`. For volatile values embedded in plain strings (like a timestamp interpolated into rendered output), freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
+Supported selectors: `.key`, `["key"]`, `[index]`, `[]` (all array items), `.*` (all hash values), `.**` (deep).
+
+### Redacting text
+
+Use regular expressions to redact values in text, like a CSRF token or fingerprinted assets in a rendered page:
+
+```ruby
+assert_snapshot(
+  response.body,
+  redact: {
+    /(?<=name="csrf-token" content=")[^"]*/ => "[token]",
+    /-\h{8,64}(?=\.(?:css|js))/ => "-[digest]"
+  }
+)
+```
+
+```html
+<meta name="csrf-token" content="[token]">
+<link rel="stylesheet" href="/assets/application-[digest].css">
+```
+
+The replacement works like in `String#gsub`, so the whole match is replaced. Use capture groups to keep parts of it, and refer to them with `\1` in a single-quoted string:
+
+```ruby
+assert_snapshot(
+  %(<a href="/users/42/edit">Edit</a>),
+  redact: { %r{(/users/)\d+(/edit)} => '\1[id]\2' }
+)
+```
+
+```html
+<a href="/users/[id]/edit">Edit</a>
+```
+
+The replacement can also be a Proc, which receives the matched text. Regular expressions are applied in order.
+
+They match the text as it is stored in the snapshot, so quotes in a `:json` snapshot are escaped as `\"`.
+
+For timestamps, you can also freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
+
+### Global redactions
+
+To redact the same values in every snapshot, register them with `config.redact` in your test helper or in `.insta.rb`:
+
+```ruby
+Insta.configure do |config|
+  config.redact({ ".**.created_at" => "[timestamp]" })
+end
+```
+
+You can call it multiple times, and limit each call to the snapshots it's meant for:
+
+```ruby
+Insta.configure do |config|
+  config.redact(
+    { /(?<=name="csrf-token" content=")[^"]*/ => "[token]" },
+    files: "test/integration/**/*_test.rb"
+  )
+
+  config.redact(
+    { /"token": "[^"]*"/ => '"token": "[token]"' },
+    serializer: :json
+  )
+end
+```
+
+- `files:` takes a glob, or an array of globs, relative to the directory you run the tests from. It matches the test file, even if a helper in another file takes the snapshot.
+- `serializer:` takes the name of a serializer, or an array of names.
+- With both, both have to match.
+
+If several redactions use the same selector or match the same text, the ones passed to the assertion take precedence, followed by the ones limited with `files:` or `serializer:`, and then the ones for every snapshot. Global selectors are ignored for values that aren't a hash or an array.
 
 ## Inline Snapshots
 
@@ -192,6 +273,8 @@ Insta.configure do |config|
 end
 ```
 
+Use `config.redact` to register [global redactions](#global-redactions).
+
 ### The `.insta.rb` config file
 
 `Insta.configure` in your test helper only affects test runs. The review CLI is a separate process, so to share configuration between both, put it in `.insta.rb` at your project root:
@@ -261,7 +344,7 @@ Snapshot testing has a long lineage, and Insta stands on a lot of shoulders:
 - [insta](https://insta.rs) (Armin Ronacher, Rust) added the piece the others were missing: a first-class interactive review workflow (`cargo insta review`) with pending snapshot files, redactions, and inline snapshots. Insta for Ruby takes its name, its flow, and its look and feel from it.
 - In Ruby, [rspec-snapshot](https://rubygems.org/gems/rspec-snapshot) and [snapshot_testing](https://rubygems.org/gems/snapshot_testing) provide snapshot matchers for their respective frameworks.
 
-What Insta adds to the Ruby ecosystem is the combination: framework-agnostic (Minitest *and* RSpec), the interactive review CLI as the center of the workflow (never re-running your tests), structural [difftastic](https://github.com/marcoroth/difftastic-ruby) diffs, inline snapshots rewritten via [Prism](https://github.com/ruby/prism), redaction selectors, and CI-aware update modes.
+What Insta adds to the Ruby ecosystem is the combination: framework-agnostic (Minitest *and* RSpec), the interactive review CLI as the center of the workflow (never re-running your tests), structural [difftastic](https://github.com/marcoroth/difftastic-ruby) diffs, inline snapshots rewritten via [Prism](https://github.com/ruby/prism), redactions for structured data and text, and CI-aware update modes.
 
 ## Acknowledgments
 

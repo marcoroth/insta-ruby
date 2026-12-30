@@ -20,6 +20,8 @@ module Insta
     attr_accessor :snapshot_directory #: (^(test_class: String) -> String)?
     attr_accessor :new_snapshot #: Symbol
 
+    attr_reader :redactions #: Array[Redaction::Rule]
+
     #: () -> void
     def initialize
       @snapshot_path = "test/snapshots"
@@ -28,6 +30,7 @@ module Insta
       @diff_color = :auto
       @update_mode = :auto
       @default_serializer = :to_s
+      @redactions = [] #: Array[Redaction::Rule]
       @heredoc_identifier = "SNAP"
       @ci_mode = :auto
       @snapshot_extension = ".snap"
@@ -35,6 +38,11 @@ module Insta
       @snapshot_filename = nil
       @snapshot_directory = nil
       @new_snapshot = :review
+    end
+
+    #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+    def redact(redactions, files: nil, serializer: nil)
+      @redactions << Redaction::Rule.new(redactions, files: files, serializer: serializer)
     end
 
     #: () -> Symbol

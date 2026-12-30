@@ -8,7 +8,7 @@ module Insta
       #|   untyped,
       #|   ?name: String?,
       #|   ?serializer: Symbol?,
-      #|   ?redact: Hash[String, untyped]?,
+      #|   ?redact: Hash[String | Regexp, untyped]?,
       #|   ?input: String?,
       #|   ?description: String?,
       #|   ?info: Hash[String, untyped]?,
@@ -17,8 +17,7 @@ module Insta
       def assert_snapshot(actual, name: nil, serializer: nil, redact: nil, input: nil, description: nil, info: nil, options: nil)
         expression = actual.class.name
         serializer_name = serializer || Insta.configuration.default_serializer
-        actual = Redaction::Applicator.apply(actual, redact) if redact
-        serialized = Serializers.serialize(serializer_name, actual)
+        serialized = Redaction::Serializer.serialize(actual, serializer: serializer_name, redact: redact)
         content = SnapshotContent.normalize(serialized)
 
         test_class = self.class.name || "Anonymous"
@@ -74,12 +73,11 @@ module Insta
       #|   untyped,
       #|   ?String?,
       #|   ?serializer: Symbol?,
-      #|   ?redact: Hash[String, untyped]?
+      #|   ?redact: Hash[String | Regexp, untyped]?
       #| ) -> void
       def assert_inline_snapshot(actual, expected = nil, serializer: nil, redact: nil)
         serializer_name = serializer || Insta.configuration.default_serializer
-        actual = Redaction::Applicator.apply(actual, redact) if redact
-        serialized = Serializers.serialize(serializer_name, actual)
+        serialized = Redaction::Serializer.serialize(actual, serializer: serializer_name, redact: redact)
         content = SnapshotContent.normalize(serialized)
 
         location = caller_locations(1, 1)&.first

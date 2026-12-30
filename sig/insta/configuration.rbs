@@ -30,8 +30,13 @@ module Insta
 
     attr_accessor new_snapshot: Symbol
 
+    attr_reader redactions: Array[Redaction::Rule]
+
     # : () -> void
     def initialize: () -> void
+
+    # : (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+    def redact: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
 
     # : () -> Symbol
     def resolved_update_mode: () -> Symbol

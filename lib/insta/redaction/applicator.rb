@@ -10,7 +10,8 @@ module Insta
         unless value.is_a?(Hash) || value.is_a?(Array)
           raise ArgumentError,
                 "Redactions require structured data (Hash or Array), got #{value.class}. " \
-                "Use a structured serializer like `serializer: :json` or `serializer: :yaml` with Hash/Array values."
+                "Use a structured serializer like `serializer: :json` or `serializer: :yaml` with Hash/Array values, " \
+                "or a Regexp to redact text."
         end
 
         duped = deep_dup(value)

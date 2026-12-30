@@ -49,6 +49,16 @@ class RedactionSnapshotTest < Minitest::Spec
     assert_snapshot(data2, name: "uuid_stable", serializer: :json, redact: { ".id" => "[uuid]" })
   end
 
+  test "changing text redacted with a pattern produces matching snapshot" do
+    redact = { /(?<=token=)\w+/ => "[token]" }
+
+    assert_snapshot("token=abc", name: "pattern_stable", redact: redact)
+    Insta.configure { |config| config.update_mode = :no }
+    assert_snapshot("token=xyz", name: "pattern_stable", redact: redact)
+
+    assert_equal "token=[token]", read_snapshot("pattern_stable").content.strip
+  end
+
   test "multiple redactions" do
     data = { "id" => "abc", "created_at" => "2024-01-01T00:00:00Z", "name" => "Alice" }
     assert_snapshot(data, name: "multi_redact", serializer: :json, redact: {
