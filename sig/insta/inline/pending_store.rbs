@@ -22,6 +22,9 @@ module Insta
       # : (Array[Inline::pending_store_entry]) -> void
       def self.apply!: (Array[Inline::pending_store_entry]) -> void
 
+      # : (String) -> bool
+      def self.inside_project?: (String) -> bool
+
       # : (Array[Inline::pending_store_entry]) -> void
       def self.remove!: (Array[Inline::pending_store_entry]) -> void
 

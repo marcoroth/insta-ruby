@@ -83,6 +83,9 @@ module Insta
     # : () -> void
     def accept: () -> void
 
+    # : (Array[Inline::pending_store_entry]) -> void
+    def print_refused_entries: (Array[Inline::pending_store_entry]) -> void
+
     # : () -> void
     def reject: () -> void
 

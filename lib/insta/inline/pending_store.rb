@@ -73,7 +73,7 @@ module Insta
         grouped = entries.group_by { |entry| entry[:file] }
 
         grouped.each do |file, file_entries|
-          next unless File.exist?(file)
+          next unless File.exist?(file) && inside_project?(file)
 
           pending = file_entries.map { |entry|
             { line: entry[:line], content: entry[:content], type: entry[:type].to_sym }
@@ -83,6 +83,14 @@ module Insta
 
           FilePatcher.atomic_write(file, patched)
         end
+      end
+
+      #: (String) -> bool
+      def self.inside_project?(file)
+        root = File.realpath(Dir.pwd)
+        path = File.exist?(file) ? File.realpath(file) : File.expand_path(file)
+
+        path.start_with?(File.join(root, ""))
       end
 
       #: (Array[Inline::pending_store_entry]) -> void
