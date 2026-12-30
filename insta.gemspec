@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.email = ["marco.roth@intergga.ch"]
   spec.homepage = "https://github.com/marcoroth/insta-ruby"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.2.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
   spec.summary = "Snapshot testing for Ruby"
   spec.description = <<~DESCRIPTION
