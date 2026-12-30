@@ -92,6 +92,27 @@ class ApplicatorTest < Minitest::Spec
     assert_equal({ "score" => 3.14 }, result)
   end
 
+  test "remove replacement for hash keys" do
+    data = { id: 1, user: { "id" => 2, "name" => "Ada" }, tags: ["a"] }
+    result = Insta::Redaction::Applicator.apply(data, { ".**.id" => :remove, ".id" => :remove, ".tags" => :remove })
+
+    assert_equal({ user: { "name" => "Ada" } }, result)
+    assert_equal({ id: 1, user: { "id" => 2, "name" => "Ada" }, tags: ["a"] }, data)
+  end
+
+  test "remove replacement for array items matches the original positions" do
+    data = ["a", "b", "c", "d"]
+
+    assert_equal ["a", "d"], Insta::Redaction::Applicator.apply(data, { "[1]" => :remove, "[2]" => :remove })
+    assert_equal ["a", "x", "d"], Insta::Redaction::Applicator.apply(data, { "[1]" => :remove, "[2]" => "x" })
+    assert_equal({ list: [] }, Insta::Redaction::Applicator.apply({ list: data }, { ".list[]" => :remove }))
+  end
+
+  test "remove replacement inside of arrays" do
+    assert_equal [{ name: "a" }, { name: "b" }],
+                 Insta::Redaction::Applicator.apply([{ id: 1, name: "a" }, { id: 2, name: "b" }], { "[].id" => :remove })
+  end
+
   test "sorted replacement" do
     data = { "tags" => ["charlie", "alice", "bob"] }
     result = Insta::Redaction::Applicator.apply(data, { ".tags" => :sorted })

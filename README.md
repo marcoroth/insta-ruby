@@ -89,9 +89,10 @@ Volatile values like IDs, timestamps, or tokens would make snapshots fail on eve
 | Key | Redacts | Use it for |
 |---|---|---|
 | Selector, like `".id"` | Hashes and arrays, before they are serialized | `:json` and `:yaml` snapshots |
-| Regular expression, like `/id=\d+/` | The serialized text, with every serializer | Rendered HTML, logs, and other text |
+| CSS selector, like `Insta.css("time")` | Elements and attributes in HTML, before it is serialized | Rendered pages and components |
+| Regular expression, like `/id=\d+/` | The serialized text, with every serializer | Logs, HTML, and other text |
 
-Both can be combined in the same `redact:`, and work the same way with `assert_snapshot`, `assert_inline_snapshot`, `match_snapshot`, and `match_inline_snapshot`.
+Regular expressions can be combined with the other two in the same `redact:`. All of them work the same way with `assert_snapshot`, `assert_inline_snapshot`, `match_snapshot`, and `match_inline_snapshot`.
 
 ### Redacting structured data
 
@@ -117,6 +118,42 @@ The snapshot stores the placeholder instead of the volatile value:
 ```
 
 Supported selectors: `.key`, `["key"]`, `[index]`, `[]` (all array items), `.*` (all hash values), `.**` (deep).
+
+### Redacting HTML
+
+Use `Insta.css` to redact elements in HTML by CSS selector. It replaces the content of every matching element, or the value of an attribute with `attribute:`:
+
+```ruby
+assert_snapshot(
+  %(<meta name="csrf-token" content="aB3x"><time class="created">10:42</time>),
+  redact: {
+    Insta.css('meta[name="csrf-token"]', attribute: "content") => "[token]",
+    Insta.css("time.created") => "[time]"
+  }
+)
+```
+
+```html
+<meta name="csrf-token" content="[token]"><time class="created">[time]</time>
+```
+
+The replacement can be a String, a Proc that receives the current value, or [`:remove`](#removing-values). If several selectors match the same element or attribute, the first one wins.
+
+This requires [Nokogiri](https://nokogiri.org), so add `gem "nokogiri"` to your Gemfile if you don't have it yet. When a selector matches, Nokogiri also normalizes the rest of the markup, for example `<input disabled>` becomes `<input disabled="">`. Snapshots without a match are left untouched.
+
+### Removing values
+
+To leave something out of the snapshot completely, use `:remove` as the replacement. It works with selectors and CSS selectors:
+
+```ruby
+redact: {
+  ".**.updated_at" => :remove,                      # removes the key
+  Insta.css("script") => :remove,                   # removes the element
+  Insta.css("input", attribute: "value") => :remove # removes the attribute
+}
+```
+
+Prefer a placeholder for values that only change: the snapshot then still shows that they are there, and fails if they disappear. For regular expressions, use `""` to remove the match.
 
 ### Redacting text
 
@@ -186,7 +223,7 @@ end
 - `serializer:` takes the name of a serializer, or an array of names.
 - With both, both have to match.
 
-If several redactions use the same selector or match the same text, the ones passed to the assertion take precedence, followed by the ones limited with `files:` or `serializer:`, and then the ones for every snapshot. Global selectors are ignored for values that aren't a hash or an array.
+If several redactions use the same selector or match the same text, the ones passed to the assertion take precedence, followed by the ones limited with `files:` or `serializer:`, and then the ones for every snapshot. Global selectors are ignored for values that aren't a hash or an array, and global CSS selectors are ignored for hashes and arrays.
 
 ## Inline Snapshots
 
