@@ -191,8 +191,6 @@ The replacement can also be a Proc, which receives the matched text. Regular exp
 
 They match the text as it is stored in the snapshot, so quotes in a `:json` snapshot are escaped as `\"`.
 
-For timestamps, you can also freeze time in the test (`travel_to` / Timecop), which composes naturally with snapshots.
-
 ### Global redactions
 
 To redact the same values in every snapshot, register them with `config.redact` in your test helper or in `.insta.rb`:
@@ -224,6 +222,31 @@ end
 - With both, both have to match.
 
 If several redactions use the same selector or match the same text, the ones passed to the assertion take precedence, followed by the ones limited with `files:` or `serializer:`, and then the ones for every snapshot. Global selectors are ignored for values that aren't a hash or an array, and global CSS selectors are ignored for hashes and arrays.
+
+### Freezing time
+
+Instead of redacting timestamps, you can also freeze time, so they are the same on every run. Do this in your test framework, since the value is usually rendered before Insta receives it. In a Rails app, you can use `travel_to` for all tests:
+
+```ruby
+# test/test_helper.rb
+class ActiveSupport::TestCase
+  setup { travel_to Time.utc(2026, 1, 1) }
+end
+```
+
+```ruby
+# spec/spec_helper.rb
+require "active_support/testing/time_helpers"
+
+RSpec.configure do |config|
+  config.include ActiveSupport::Testing::TimeHelpers
+
+  config.before { travel_to Time.utc(2026, 1, 1) }
+  config.after { travel_back }
+end
+```
+
+Outside of Rails, [Timecop](https://github.com/travisjeffery/timecop) works the same way.
 
 ## Inline Snapshots
 
