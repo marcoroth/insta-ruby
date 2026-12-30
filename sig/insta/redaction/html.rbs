@@ -1,0 +1,23 @@
+# Generated from lib/insta/redaction/html.rb with RBS::Inline
+
+module Insta
+  module Redaction
+    module HTML
+      DOCUMENT: Regexp
+
+      VOID_ELEMENTS: Array[String]
+
+      # : (String, Hash[CSS, untyped]) -> String
+      def self.redact: (String, Hash[CSS, untyped]) -> String
+
+      # : (String) -> untyped
+      def self.parse: (String) -> untyped
+
+      # : (untyped, CSS, untyped) -> void
+      def self.redact_element: (untyped, CSS, untyped) -> void
+
+      # : (String, CSS, untyped) -> String
+      def self.replace: (String, CSS, untyped) -> String
+    end
+  end
+end

@@ -5,9 +5,9 @@ require "pathname"
 module Insta
   module Redaction
     class Rule
-      attr_reader :redactions #: Hash[String | Regexp, untyped]
+      attr_reader :redactions #: Hash[String | Regexp | CSS, untyped]
 
-      #: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+      #: (Hash[String | Regexp | CSS, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
       def initialize(redactions, files: nil, serializer: nil)
         globs = files.is_a?(Array) ? files : [files].compact
         serializers = serializer.is_a?(Array) ? serializer : [serializer].compact

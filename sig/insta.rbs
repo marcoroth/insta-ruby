@@ -10,6 +10,9 @@ module Insta
   # : () -> void
   def self.reset_configuration!: () -> void
 
+  # : (String, ?attribute: (String | Symbol)?) -> Redaction::CSS
+  def self.css: (String, ?attribute: (String | Symbol)?) -> Redaction::CSS
+
   # : () -> String?
   def self.find_config_file: () -> String?
 

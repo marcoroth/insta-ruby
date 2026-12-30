@@ -10,7 +10,7 @@ module Insta
 
         attr_reader :failure_message #: String?
 
-        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
+        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp | Redaction::CSS, untyped]?) -> void
         def initialize(name = nil, serializer: nil, redact: nil)
           @name = name
           @serializer = serializer
@@ -143,7 +143,7 @@ module Insta
 
         attr_reader :failure_message #: String?
 
-        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> void
+        #: (String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp | Redaction::CSS, untyped]?) -> void
         def initialize(expected = nil, serializer: nil, redact: nil)
           @expected = expected
           @serializer = serializer
@@ -232,12 +232,12 @@ module Insta
         end
       end
 
-      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchSnapshot
+      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp | Redaction::CSS, untyped]?) -> MatchSnapshot
       def match_snapshot(name = nil, serializer: nil, redact: nil)
         MatchSnapshot.new(name, serializer: serializer, redact: redact)
       end
 
-      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp, untyped]?) -> MatchInlineSnapshot
+      #: (?String?, ?serializer: Symbol?, ?redact: Hash[String | Regexp | Redaction::CSS, untyped]?) -> MatchInlineSnapshot
       def match_inline_snapshot(expected = nil, serializer: nil, redact: nil)
         MatchInlineSnapshot.new(expected, serializer: serializer, redact: redact)
       end

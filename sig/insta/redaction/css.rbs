@@ -1,0 +1,25 @@
+# Generated from lib/insta/redaction/css.rb with RBS::Inline
+
+module Insta
+  module Redaction
+    class CSS
+      attr_reader selector: String
+
+      attr_reader attribute: String?
+
+      # : (String, ?attribute: (String | Symbol)?) -> void
+      def initialize: (String, ?attribute: (String | Symbol)?) -> void
+
+      # : (untyped) -> bool
+      def ==: (untyped) -> bool
+
+      alias eql? ==
+
+      # : () -> Integer
+      def hash: () -> Integer
+
+      # : () -> String
+      def inspect: () -> String
+    end
+  end
+end

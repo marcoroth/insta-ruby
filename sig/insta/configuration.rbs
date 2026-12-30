@@ -35,8 +35,8 @@ module Insta
     # : () -> void
     def initialize: () -> void
 
-    # : (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
-    def redact: (Hash[String | Regexp, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+    # : (Hash[String | Regexp | Redaction::CSS, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
+    def redact: (Hash[String | Regexp | Redaction::CSS, untyped], ?files: (String | Array[String])?, ?serializer: (Symbol | Array[Symbol])?) -> void
 
     # : () -> Symbol
     def resolved_update_mode: () -> Symbol

@@ -18,6 +18,8 @@ require_relative "insta/serializers/yaml"
 require_relative "insta/redaction/selector"
 require_relative "insta/redaction/applicator"
 require_relative "insta/redaction/rule"
+require_relative "insta/redaction/css"
+require_relative "insta/redaction/html"
 require_relative "insta/redaction/serializer"
 require_relative "insta/inline/call_finder"
 require_relative "insta/inline/edit"
@@ -41,6 +43,11 @@ module Insta
   #: () -> void
   def self.reset_configuration!
     @configuration = Configuration.new
+  end
+
+  #: (String, ?attribute: (String | Symbol)?) -> Redaction::CSS
+  def self.css(selector, attribute: nil)
+    Redaction::CSS.new(selector, attribute: attribute)
   end
 
   #: () -> String?
