@@ -137,9 +137,23 @@ assert_snapshot(
 <meta name="csrf-token" content="[token]"><time class="created">[time]</time>
 ```
 
-The replacement can be a String, or a Proc that receives the current value. If several selectors match the same element or attribute, the first one wins.
+The replacement can be a String, a Proc that receives the current value, or [`:remove`](#removing-values). If several selectors match the same element or attribute, the first one wins.
 
 This requires [Nokogiri](https://nokogiri.org), so add `gem "nokogiri"` to your Gemfile if you don't have it yet. When a selector matches, Nokogiri also normalizes the rest of the markup, for example `<input disabled>` becomes `<input disabled="">`. Snapshots without a match are left untouched.
+
+### Removing values
+
+To leave something out of the snapshot completely, use `:remove` as the replacement. It works with selectors and CSS selectors:
+
+```ruby
+redact: {
+  ".**.updated_at" => :remove,                      # removes the key
+  Insta.css("script") => :remove,                   # removes the element
+  Insta.css("input", attribute: "value") => :remove # removes the attribute
+}
+```
+
+Prefer a placeholder for values that only change: the snapshot then still shows that they are there, and fails if they disappear. For regular expressions, use `""` to remove the match.
 
 ### Redacting text
 

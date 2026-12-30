@@ -39,27 +39,35 @@ module Insta
       def self.walk(node, path, parsed_redactions)
         case node
         when Hash
-          node.each_key do |key|
+          node.keys.each do |key|
             child_path = path + [{ type: :key, value: key }]
             replacement = find_match(child_path, parsed_redactions)
 
-            if replacement
+            if replacement == :remove
+              node.delete(key)
+            elsif replacement
               node[key] = apply_replacement(node[key], replacement)
             else
               walk(node[key], child_path, parsed_redactions)
             end
           end
         when Array
+          removed = [] #: Array[Integer]
+
           node.each_with_index do |_item, index|
             child_path = path + [{ type: :index, value: index }]
             replacement = find_match(child_path, parsed_redactions)
 
-            if replacement
+            if replacement == :remove
+              removed << index
+            elsif replacement
               node[index] = apply_replacement(node[index], replacement)
             else
               walk(node[index], child_path, parsed_redactions)
             end
           end
+
+          removed.reverse_each { |index| node.delete_at(index) }
         end
       end
 

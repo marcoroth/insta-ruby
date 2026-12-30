@@ -44,13 +44,14 @@ module Insta
       def self.redact_element(element, css, replacement)
         attribute = css.attribute
 
-        if attribute
+        if replacement == :remove
+          attribute ? element.remove_attribute(attribute) : element.remove
+        elsif attribute
           element[attribute] = replace(element[attribute], css, replacement)
+        elsif VOID_ELEMENTS.include?(element.name)
+          raise ArgumentError, "#{css.inspect} matched a <#{element.name}>, which has no content. " \
+                               "Use `attribute:` to redact an attribute, or `:remove` to remove the element."
         else
-          if VOID_ELEMENTS.include?(element.name)
-            raise ArgumentError, "#{css.inspect} matched a <#{element.name}>, which has no content. Use `attribute:` to redact an attribute."
-          end
-
           element.content = replace(element.content, css, replacement)
         end
       end
@@ -60,7 +61,7 @@ module Insta
         case replacement
         when String then replacement
         when Proc then replacement.call(value).to_s
-        else raise ArgumentError, "Redacting #{css.inspect} requires a String or Proc, got #{replacement.class}."
+        else raise ArgumentError, "Redacting #{css.inspect} requires a String, a Proc, or `:remove`, got #{replacement.class}."
         end
       end
 

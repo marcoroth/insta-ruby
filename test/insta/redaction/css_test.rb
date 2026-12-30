@@ -90,6 +90,29 @@ class RedactionCSSTest < Minitest::Spec
     assert_equal "<p>[first]</p>", serialize("<p>1</p>", redact: { css("p") => "[first]", css("p:first-child") => "[second]" })
   end
 
+  test "removes elements and attributes" do
+    html = %(<div><script>1</script><input value="1"><meta name="a"><p>x</p></div>)
+    redact = { css("script") => :remove, css("meta") => :remove, css("input", attribute: "value") => :remove }
+
+    assert_equal "<div><input><p>x</p></div>", serialize(html, redact: redact)
+  end
+
+  test "removes nested matches and top-level elements" do
+    assert_equal "<p>x</p>", serialize("<div>1<div>2</div></div><p>x</p>", redact: { css("div") => :remove })
+    assert_equal "", serialize("<p>x</p>", redact: { css("p") => :remove })
+  end
+
+  test "removes elements after redacting their attributes" do
+    redact = { css("a", attribute: "href") => "[url]", css("a") => :remove }
+
+    assert_equal "<p></p>", serialize(%(<p><a href="/1">x</a></p>), redact: redact)
+  end
+
+  test "keeps elements for empty strings and doesn't accept nil" do
+    assert_equal "<p></p>", serialize("<p>x</p>", redact: { css("p") => "" })
+    assert_raises(ArgumentError) { serialize("<p>x</p>", redact: { css("p") => nil }) }
+  end
+
   test "raises for structured data" do
     error = assert_raises(ArgumentError) { serialize({ a: 1 }, serializer: :json, redact: { css("p") => "x" }) }
 
