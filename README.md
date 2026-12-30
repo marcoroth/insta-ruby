@@ -84,15 +84,9 @@ Available serializers: `:to_s` (default), `:inspect`, `:json`, `:yaml`. Use `nam
 
 ## Redactions
 
-Volatile values like IDs, timestamps, or tokens would make snapshots fail on every run. Use `redact:` to replace them with a placeholder. The keys say what to redact:
+Volatile values like IDs, timestamps, or tokens would make snapshots fail on every run. Use `redact:` to replace them with a placeholder, using selectors for [structured data](#redacting-structured-data), CSS selectors for [HTML](#redacting-html), or regular expressions for [any text](#redacting-text).
 
-| Key | Redacts | Use it for |
-|---|---|---|
-| Selector, like `".id"` | Hashes and arrays, before they are serialized | `:json` and `:yaml` snapshots |
-| CSS selector, like `Insta.css("time")` | Elements and attributes in HTML, before it is serialized | Rendered pages and components |
-| Regular expression, like `/id=\d+/` | The serialized text, with every serializer | Logs, HTML, and other text |
-
-Regular expressions can be combined with the other two in the same `redact:`. All of them work the same way with `assert_snapshot`, `assert_inline_snapshot`, `match_snapshot`, and `match_inline_snapshot`.
+It works the same way with `assert_snapshot`, `assert_inline_snapshot`, `match_snapshot`, and `match_inline_snapshot`. Regular expressions can be combined with either kind of selector in the same `redact:`.
 
 ### Redacting structured data
 
